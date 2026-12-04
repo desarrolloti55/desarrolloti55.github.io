@@ -9,23 +9,25 @@ dependencias) publicado con GitHub Pages en <https://desarrolloti55.github.io>.
 index.html                      Contenido de la página
 assets/
   css/styles.css                Estilos, tema claro y oscuro automático
-  data/perfil.json              Datos que muestra la tarjeta
+  data/perfil.json              Copia local del perfil, por si falla la API
   images/greca-oro.svg          Máscara de la fila dorada de la greca de fondo
   images/greca-cian.svg         Máscara de la fila cian de la greca de fondo
-  js/perfil.js                  Carga el perfil en la tarjeta
+  js/perfil.js                  Carga el perfil de GitHub (o la copia local) en la tarjeta
   js/efectos.js                 Foco de luz que sigue al cursor
 ```
 
 ## Editar los datos
 
-La tarjeta lee `assets/data/perfil.json`. Los campos se editan a mano:
+La tarjeta lee el perfil de la API de GitHub (`api.github.com/users/desarrolloti55`): el nombre, la bio y la foto
+se cambian en el perfil de GitHub. Si la API falla o se agota su límite (60 consultas por hora por visitante),
+usa la copia local `assets/data/perfil.json`, que se edita a mano con los mismos campos:
 
 - `name`: nombre visible y título de la pestaña. Con `null` usa `login`.
 - `login`: usuario de GitHub, se usa si `name` está vacío.
 - `bio`: texto bajo el nombre. Un `|` separa el titular de la segunda línea.
 - `avatar_url`: imagen de la tarjeta y del favicon.
 - `html_url`: destino del botón de GitHub.
-Si el archivo no carga, la página muestra los valores por defecto de
+Si tampoco carga la copia local, la página muestra los valores por defecto de
 `index.html`.
 
 ## Uso local
