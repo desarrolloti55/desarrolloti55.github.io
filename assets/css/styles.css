@@ -15,6 +15,8 @@
     --color-acento: var(--atlantis-cristal);
     --color-acento-texto: #0c2230;
     --opacidad-patron: 0.28;
+    /* La sombra es oscura en ambos temas: una sombra clara en el oscuro se ve como halo */
+    --color-sombra: rgb(12 34 48 / 30%);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -28,6 +30,7 @@
         --color-superficie: #07202e;
         --color-acento-texto: #031019;
         --opacidad-patron: 0.3;
+        --color-sombra: rgb(0 0 0 / 60%);
     }
 }
 
@@ -90,7 +93,7 @@ body::after {
     backdrop-filter: blur(18px);
     box-shadow:
         inset 0 1px 0 color-mix(in srgb, var(--color-texto) 10%, transparent),
-        0 30px 80px -30px color-mix(in srgb, var(--color-texto) 35%, transparent);
+        0 30px 80px -30px var(--color-sombra);
     opacity: 0;
     /* Respaldo: si el script no carga o la API tarda, el contenido aparece solo a los 2.5 s. */
     animation: aparecer-respaldo 0.8s ease 2.5s forwards;
