@@ -2,6 +2,18 @@
 // cambiar el código. En local no hay dominio: se pasa con ?usuario=<usuario>.
 const SUFIJO_PAGES = ".github.io";
 const PARAMETRO_USUARIO = "usuario";
+const URL_API_USUARIOS = "https://api.github.com/users/";
+const HOST_GITHUB = "github.com";
+const URL_GITHUB = `https://${HOST_GITHUB}/`;
+// avatars.githubusercontent.com usa "s" para el tamaño y github.com/<usuario>.png usa "size".
+const PARAMETRO_TAMANO_AVATAR = "s";
+const PARAMETRO_TAMANO_GITHUB = "size";
+const SELECTOR_PRESENTACION = ".presentacion";
+const SELECTOR_NOMBRE = "[data-perfil='nombre']";
+const SELECTOR_AVATAR = "[data-perfil='avatar']";
+const SELECTOR_RESUMEN = "[data-perfil='resumen']";
+const SELECTOR_ENLACE = "[data-perfil='enlace']";
+const SELECTOR_ICONO = "[data-perfil='icono']";
 const TAMANO_AVATAR = 256;
 const TAMANO_ICONO = 64;
 const SEPARADOR_BIO = "|";
@@ -26,24 +38,24 @@ async function leerJson(url) {
 // Si la API falla o se agota su límite (60 consultas por hora por visitante), se arma lo que no la necesita:
 // la foto y el enlace salen de github.com/<usuario>.
 async function leerPerfil(usuario) {
+    const usuarioUrl = encodeURIComponent(usuario);
     try {
-        return await leerJson(`https://api.github.com/users/${encodeURIComponent(usuario)}`);
+        return await leerJson(`${URL_API_USUARIOS}${usuarioUrl}`);
     } catch (error) {
         console.warn("No se pudo leer el perfil de GitHub, se muestran los datos básicos.", error);
         return {
             login: usuario,
             name: null,
             bio: null,
-            avatar_url: `https://github.com/${encodeURIComponent(usuario)}.png`,
-            html_url: `https://github.com/${encodeURIComponent(usuario)}`,
+            avatar_url: `${URL_GITHUB}${usuarioUrl}.png`,
+            html_url: `${URL_GITHUB}${usuarioUrl}`,
         };
     }
 }
 
-// avatars.githubusercontent.com usa "s" para el tamaño y github.com/<usuario>.png usa "size".
 function urlAvatar(avatarUrl, tamano) {
     const url = new URL(avatarUrl);
-    url.searchParams.set(url.hostname === "github.com" ? "size" : "s", tamano);
+    url.searchParams.set(url.hostname === HOST_GITHUB ? PARAMETRO_TAMANO_GITHUB : PARAMETRO_TAMANO_AVATAR, tamano);
     return url.toString();
 }
 
@@ -55,17 +67,17 @@ async function cargarPerfil() {
     }
     const perfil = await leerPerfil(usuario);
 
-    const elementoNombre = document.querySelector("[data-perfil='nombre']");
-    const elementoAvatar = document.querySelector("[data-perfil='avatar']");
-    const elementoResumen = document.querySelector("[data-perfil='resumen']");
-    const elementoEnlace = document.querySelector("[data-perfil='enlace']");
+    const elementoNombre = document.querySelector(SELECTOR_NOMBRE);
+    const elementoAvatar = document.querySelector(SELECTOR_AVATAR);
+    const elementoResumen = document.querySelector(SELECTOR_RESUMEN);
+    const elementoEnlace = document.querySelector(SELECTOR_ENLACE);
 
-    // name es opcional en GitHub, por eso se cae al login.
+    // name es opcional en GitHub y puede venir null o vacío; con || ambos casos caen al login (?? dejaría pasar "").
     const nombre = perfil.name || perfil.login;
     elementoNombre.textContent = nombre;
     elementoAvatar.src = urlAvatar(perfil.avatar_url, TAMANO_AVATAR);
     elementoAvatar.alt = `Foto de perfil de ${nombre}`;
-    document.querySelector("[data-perfil='icono']").href = urlAvatar(perfil.avatar_url, TAMANO_ICONO);
+    document.querySelector(SELECTOR_ICONO).href = urlAvatar(perfil.avatar_url, TAMANO_ICONO);
     elementoEnlace.href = perfil.html_url;
     document.title = nombre;
 
@@ -99,5 +111,5 @@ cargarPerfil()
         console.warn("No se pudo cargar el perfil, se muestran los valores por defecto.", error);
     })
     .finally(() => {
-        document.querySelector(".presentacion").classList.add(CLASE_VISIBLE);
+        document.querySelector(SELECTOR_PRESENTACION).classList.add(CLASE_VISIBLE);
     });
