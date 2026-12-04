@@ -129,6 +129,11 @@ body::after {
     position: relative;
 }
 
+/* Sin usuario no hay foto: se oculta en lugar de mostrar una imagen rota */
+.presentacion__avatar:not([src]) {
+    display: none;
+}
+
 .presentacion__avatar {
     width: clamp(8rem, 26vh, 13rem);
     height: auto;

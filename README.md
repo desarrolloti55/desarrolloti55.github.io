@@ -1,7 +1,7 @@
-# desarrolloti55.github.io
+# Carta de presentación
 
-Carta de presentación personal. Sitio estático (HTML, CSS y JavaScript sin
-dependencias) publicado con GitHub Pages en <https://desarrolloti55.github.io>.
+Sitio estático (HTML, CSS y JavaScript sin dependencias) publicado con GitHub Pages en `https://<usuario>.github.io`,
+con los datos del perfil de GitHub de ese usuario.
 
 ## Estructura
 
@@ -9,37 +9,31 @@ dependencias) publicado con GitHub Pages en <https://desarrolloti55.github.io>.
 index.html                      Contenido de la página
 assets/
   css/styles.css                Estilos, tema claro y oscuro automático
-  data/perfil.json              Copia local del perfil, por si falla la API
   images/greca-oro.svg          Máscara de la fila dorada de la greca de fondo
   images/greca-cian.svg         Máscara de la fila cian de la greca de fondo
-  js/perfil.js                  Carga el perfil de GitHub (o la copia local) en la tarjeta
+  js/perfil.js                  Carga en la tarjeta el perfil de GitHub del usuario del dominio
   js/efectos.js                 Foco de luz que sigue al cursor
 ```
 
-## Editar los datos
+## De dónde salen los datos
 
-La tarjeta lee el perfil de la API de GitHub (`api.github.com/users/desarrolloti55`): el nombre, la bio y la foto
-se cambian en el perfil de GitHub. Si la API falla o se agota su límite (60 consultas por hora por visitante),
-usa la copia local `assets/data/perfil.json`, que se edita a mano con los mismos campos:
+El usuario sale del dominio: en `<usuario>.github.io` la tarjeta lee `api.github.com/users/<usuario>`. El
+nombre, la bio y la foto se cambian en el perfil de GitHub; en la bio, un `|` separa el titular de la segunda
+línea. Si el repositorio pasa a otra cuenta como `<otro>.github.io`, no hay que cambiar nada.
 
-- `name`: nombre visible y título de la pestaña. Con `null` usa `login`.
-- `login`: usuario de GitHub, se usa si `name` está vacío.
-- `bio`: texto bajo el nombre. Un `|` separa el titular de la segunda línea.
-- `avatar_url`: imagen de la tarjeta y del favicon.
-- `html_url`: destino del botón de GitHub.
-Si tampoco carga la copia local, la página muestra los valores por defecto de
-`index.html`.
+Si la API falla o se agota su límite (60 consultas por hora por visitante), la tarjeta muestra el login, la foto
+de `github.com/<usuario>.png` y el enlace al perfil. Sin usuario se quedan los valores genéricos de `index.html`.
 
 ## Uso local
 
-El navegador bloquea la lectura del JSON y las máscaras de la greca al abrir
-el HTML directamente desde el disco (`file://`). Hay que servir la carpeta:
+El navegador bloquea las máscaras de la greca al abrir el HTML directamente desde el disco (`file://`), y en
+local no hay dominio del que sacar el usuario. Hay que servir la carpeta y pasar el usuario en la URL:
 
 ```powershell
 npx serve .
 ```
 
-También sirve la extensión Live Server de VS Code o Kiro.
+y abrir `http://localhost:3000/?usuario=<usuario>`. También sirve la extensión Live Server de VS Code o Kiro.
 
 ## Diseño
 

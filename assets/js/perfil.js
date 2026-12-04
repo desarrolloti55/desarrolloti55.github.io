@@ -1,11 +1,19 @@
-// El perfil se lee de la API de GitHub; si falla o se agota su límite (60 consultas por hora por visitante),
-// se usa la copia local, que se edita a mano.
-const URL_API_PERFIL = "https://api.github.com/users/desarrolloti55";
-const URL_PERFIL_LOCAL = "assets/data/perfil.json";
+// El usuario sale del dominio de GitHub Pages (<usuario>.github.io), así el sitio funciona en cualquier cuenta sin
+// cambiar el código. En local no hay dominio: se pasa con ?usuario=<usuario>.
+const SUFIJO_PAGES = ".github.io";
+const PARAMETRO_USUARIO = "usuario";
 const TAMANO_AVATAR = 256;
 const TAMANO_ICONO = 64;
 const SEPARADOR_BIO = "|";
 const CLASE_VISIBLE = "presentacion--visible";
+
+function obtenerUsuario() {
+    const host = window.location.hostname.toLowerCase();
+    if (host.endsWith(SUFIJO_PAGES)) {
+        return host.slice(0, -SUFIJO_PAGES.length);
+    }
+    return new URLSearchParams(window.location.search).get(PARAMETRO_USUARIO);
+}
 
 async function leerJson(url) {
     const respuesta = await fetch(url);
@@ -15,18 +23,37 @@ async function leerJson(url) {
     return respuesta.json();
 }
 
-async function leerPerfil() {
+// Si la API falla o se agota su límite (60 consultas por hora por visitante), se arma lo que no la necesita:
+// la foto y el enlace salen de github.com/<usuario>.
+async function leerPerfil(usuario) {
     try {
-        return await leerJson(URL_API_PERFIL);
+        return await leerJson(`https://api.github.com/users/${encodeURIComponent(usuario)}`);
     } catch (error) {
-        console.warn("No se pudo leer el perfil de GitHub, se usa la copia local.", error);
-        return leerJson(URL_PERFIL_LOCAL);
+        console.warn("No se pudo leer el perfil de GitHub, se muestran los datos básicos.", error);
+        return {
+            login: usuario,
+            name: null,
+            bio: null,
+            avatar_url: `https://github.com/${encodeURIComponent(usuario)}.png`,
+            html_url: `https://github.com/${encodeURIComponent(usuario)}`,
+        };
     }
 }
 
-// El HTML ya trae valores por defecto; si tampoco carga la copia local, la página sigue completa.
+// avatars.githubusercontent.com usa "s" para el tamaño y github.com/<usuario>.png usa "size".
+function urlAvatar(avatarUrl, tamano) {
+    const url = new URL(avatarUrl);
+    url.searchParams.set(url.hostname === "github.com" ? "size" : "s", tamano);
+    return url.toString();
+}
+
+// El HTML trae valores genéricos; sin usuario (por ejemplo, en local sin ?usuario=) la página se queda con ellos.
 async function cargarPerfil() {
-    const perfil = await leerPerfil();
+    const usuario = obtenerUsuario();
+    if (!usuario) {
+        throw new Error(`No hay usuario: el sitio no está en ${SUFIJO_PAGES} ni trae ?${PARAMETRO_USUARIO}=`);
+    }
+    const perfil = await leerPerfil(usuario);
 
     const elementoNombre = document.querySelector("[data-perfil='nombre']");
     const elementoAvatar = document.querySelector("[data-perfil='avatar']");
@@ -36,9 +63,9 @@ async function cargarPerfil() {
     // name es opcional en GitHub, por eso se cae al login.
     const nombre = perfil.name || perfil.login;
     elementoNombre.textContent = nombre;
-    elementoAvatar.src = `${perfil.avatar_url}&s=${TAMANO_AVATAR}`;
+    elementoAvatar.src = urlAvatar(perfil.avatar_url, TAMANO_AVATAR);
     elementoAvatar.alt = `Foto de perfil de ${nombre}`;
-    document.querySelector("[data-perfil='icono']").href = `${perfil.avatar_url}&s=${TAMANO_ICONO}`;
+    document.querySelector("[data-perfil='icono']").href = urlAvatar(perfil.avatar_url, TAMANO_ICONO);
     elementoEnlace.href = perfil.html_url;
     document.title = nombre;
 
@@ -69,7 +96,7 @@ function mostrarBio(elementoResumen, bio) {
 // Si no hay datos se muestra igual con los valores por defecto del HTML.
 cargarPerfil()
     .catch((error) => {
-        console.warn("No se pudo cargar el perfil, se muestran los datos por defecto.", error);
+        console.warn("No se pudo cargar el perfil, se muestran los valores por defecto.", error);
     })
     .finally(() => {
         document.querySelector(".presentacion").classList.add(CLASE_VISIBLE);
