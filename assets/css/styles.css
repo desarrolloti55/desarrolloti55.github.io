@@ -15,8 +15,6 @@
     --color-acento: var(--atlantis-cristal);
     --color-acento-texto: #0c2230;
     --opacidad-patron: 0.28;
-    /* La greca se desvanece hacia el centro para no competir con la tarjeta */
-    --desvanecido-patron: radial-gradient(ellipse at center, transparent 25%, #000 75%);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -61,26 +59,22 @@ body::after {
     inset: 0;
     z-index: 0;
     opacity: var(--opacidad-patron);
-    -webkit-mask-size: 144px 144px, 100% 100%;
-    mask-size: 144px 144px, 100% 100%;
-    -webkit-mask-repeat: repeat, no-repeat;
-    mask-repeat: repeat, no-repeat;
-    -webkit-mask-composite: source-in;
-    mask-composite: intersect;
+    -webkit-mask-size: 144px 144px;
+    mask-size: 144px 144px;
     pointer-events: none;
     content: "";
 }
 
 body::before {
     background-color: var(--atlantis-oro);
-    -webkit-mask-image: url("../images/greca-oro.svg"), var(--desvanecido-patron);
-    mask-image: url("../images/greca-oro.svg"), var(--desvanecido-patron);
+    -webkit-mask-image: url("../images/greca-oro.svg");
+    mask-image: url("../images/greca-oro.svg");
 }
 
 body::after {
     background-color: var(--atlantis-cristal);
-    -webkit-mask-image: url("../images/greca-cian.svg"), var(--desvanecido-patron);
-    mask-image: url("../images/greca-cian.svg"), var(--desvanecido-patron);
+    -webkit-mask-image: url("../images/greca-cian.svg");
+    mask-image: url("../images/greca-cian.svg");
 }
 .presentacion {
     position: relative;
