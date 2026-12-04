@@ -114,17 +114,6 @@ body::after {
     content: "";
 }
 
-/* Barra superior con los dos colores de acento */
-.presentacion::after {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 4px;
-    background: linear-gradient(90deg, var(--color-acento), var(--color-acento-2));
-    content: "";
-}
-
 .presentacion > * {
     position: relative;
 }
